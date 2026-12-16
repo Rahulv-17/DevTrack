@@ -103,8 +103,16 @@ const login = async (req, res) => {
     const { password } = req.body || {};
     const email = normaliseEmail(req.body && req.body.email);
 
-    const error = validateCredentials({ email, password }, { requireName: false });
-    if (error) return res.status(400).json({ message: error });
+    if (!email) return res.status(400).json({ message: 'Please add an email' });
+    if (email.length > 254 || !EMAIL_REGEX.test(email)) {
+      return res.status(400).json({ message: 'Please add a valid email' });
+    }
+    if (typeof password !== 'string' || !password) {
+      return res.status(400).json({ message: 'Please add a password' });
+    }
+    if (password.length > MAX_PASSWORD_LENGTH) {
+      return res.status(400).json({ message: 'Invalid email or password' });
+    }
 
     // +password: the schema hides the hash unless we ask for it.
     const user = await User.findOne({ email }).select('+password');

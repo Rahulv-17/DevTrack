@@ -79,7 +79,7 @@ function Dashboard() {
             Welcome back, {user?.name}. Here's your work at a glance.
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Link
             to="/projects/new"
             className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition-colors hover:bg-slate-700"

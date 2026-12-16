@@ -2,13 +2,18 @@
 // this context only tracks the user profile returned by the API and
 // restores the session on page load via GET /api/auth/me.
 import { createContext, useContext, useEffect, useState } from 'react';
-import api from '../api/axiosInstance';
+import api, { setUnauthorizedHandler } from '../api/axiosInstance';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => setUser(null));
+    return () => setUnauthorizedHandler(null);
+  }, []);
 
   // Session restore: if the cookie is still valid, /me returns the user.
   useEffect(() => {

@@ -12,18 +12,22 @@ const COLUMNS = [
 // Kanban board. Tasks come from GET /api/tasks (populated project);
 // moves go through PATCH /api/tasks/:id/status so MongoDB is always
 // the source of truth. Moves are applied optimistically and reverted
-// if the save fails.
+// per-task if the save fails.
 function Board() {
   const [searchParams] = useSearchParams();
+  const projectParam = searchParams.get('project') || '';
+
   const [tasks, setTasks] = useState(null); // null = not loaded yet
   const [projects, setProjects] = useState([]);
-  const [projectFilter, setProjectFilter] = useState(
-    searchParams.get('project') || ''
-  );
+  const [projectFilter, setProjectFilter] = useState(projectParam);
   const [error, setError] = useState('');
   const [draggedId, setDraggedId] = useState(null);
   const [dragOverStatus, setDragOverStatus] = useState(null);
-  const saveSeq = useRef(0);
+  const taskSaveSeq = useRef(new Map());
+
+  useEffect(() => {
+    setProjectFilter((prev) => (prev === projectParam ? prev : projectParam));
+  }, [projectParam]);
 
   const loadBoard = useCallback(async () => {
     setError('');
@@ -31,9 +35,13 @@ function Board() {
       const params = projectFilter ? { project: projectFilter } : {};
       const { data } = await api.get('/tasks', { params });
       setTasks(data);
-    } catch {
+    } catch (err) {
       setTasks((prev) => prev ?? []);
-      setError('Failed to load the board. Please try again.');
+      setError(
+        err.response?.status === 404
+          ? 'Selected project was not found.'
+          : 'Failed to load the board. Please try again.'
+      );
     }
   }, [projectFilter]);
 
@@ -53,27 +61,32 @@ function Board() {
     loadProjects();
   }, []);
 
-  // Optimistic status move: update the UI now, persist, and revert to
-  // the pre-move snapshot if the API call fails. A sequence counter
-  // guards against out-of-order responses from rapid successive moves.
+  // Optimistic status move per task: update the UI immediately, persist to
+  // MongoDB, and revert only that task to its prior status if the request fails.
   const moveTask = useCallback(
     async (taskId, newStatus) => {
-      const snapshot = tasks;
       const current = tasks?.find((t) => t._id === taskId);
       if (!current || current.status === newStatus) return;
 
-      const seq = ++saveSeq.current;
+      const previousStatus = current.status;
+      const seq = (taskSaveSeq.current.get(taskId) || 0) + 1;
+      taskSaveSeq.current.set(taskId, seq);
+
       setTasks((prev) =>
         prev.map((t) => (t._id === taskId ? { ...t, status: newStatus } : t))
       );
 
       try {
         await api.patch(`/tasks/${taskId}/status`, { status: newStatus });
-        if (seq !== saveSeq.current) return; // superseded by a newer move
+        if (taskSaveSeq.current.get(taskId) !== seq) return;
         setError('');
       } catch {
-        if (seq !== saveSeq.current) return;
-        setTasks(snapshot); // revert — MongoDB keeps the old status
+        if (taskSaveSeq.current.get(taskId) !== seq) return;
+        setTasks((prev) =>
+          prev.map((t) =>
+            t._id === taskId ? { ...t, status: previousStatus } : t
+          )
+        );
         setError('Failed to save the task move. Please try again.');
       }
     },
@@ -130,7 +143,7 @@ function Board() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
@@ -183,7 +196,7 @@ function Board() {
               : "You don't have any tasks yet. Create one to get the board moving."}
           </p>
           <Link
-            to="/tasks/new"
+            to={`/tasks/new${projectFilter ? `?project=${projectFilter}` : ''}`}
             className="mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
           >
             + New Task

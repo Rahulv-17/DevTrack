@@ -1,16 +1,22 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function Login() {
-  const { login } = useAuth();
+  const { user, loading, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || '/dashboard';
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  if (!loading && user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -20,13 +26,16 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!EMAIL_REGEX.test(form.email.trim())) return setError('Please enter a valid email');
+    const email = form.email.trim();
+    if (!email || email.length > 254 || !EMAIL_REGEX.test(email)) {
+      return setError('Please enter a valid email');
+    }
     if (!form.password) return setError('Please enter your password');
 
     setSubmitting(true);
     try {
-      await login(form.email.trim(), form.password);
-      navigate('/dashboard');
+      await login(email, form.password);
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
     } finally {
@@ -44,7 +53,12 @@ function Login() {
         <p className="mb-6 text-sm text-slate-400">Sign in to your DevTrack account.</p>
 
         {error && (
-          <p className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-300">{error}</p>
+          <p
+            role="alert"
+            className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-300"
+          >
+            {error}
+          </p>
         )}
 
         <form className="space-y-4" onSubmit={handleSubmit} noValidate>
@@ -56,6 +70,7 @@ function Login() {
               id="email"
               name="email"
               type="email"
+              autoComplete="email"
               placeholder="Enter your email"
               value={form.email}
               onChange={handleChange}

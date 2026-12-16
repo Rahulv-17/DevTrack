@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Link, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -13,6 +13,21 @@ import Tasks from './pages/Tasks';
 import TaskCreate from './pages/TaskCreate';
 import TaskEdit from './pages/TaskEdit';
 import Board from './pages/Board';
+
+function NotFound() {
+  return (
+    <div className="mx-auto max-w-md px-4 py-16 text-center">
+      <h1 className="text-3xl font-bold text-white">Page not found</h1>
+      <p className="mt-2 text-slate-400">The page you requested does not exist.</p>
+      <Link
+        to="/"
+        className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+      >
+        Back to Home
+      </Link>
+    </div>
+  );
+}
 
 function App() {
   return (
@@ -34,6 +49,8 @@ function App() {
             <Route path="tasks/:id/edit" element={<TaskEdit />} />
             <Route path="board" element={<Board />} />
           </Route>
+
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </AuthProvider>

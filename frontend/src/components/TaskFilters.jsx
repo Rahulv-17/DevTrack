@@ -1,15 +1,19 @@
 // Search + filter controls for the tasks list. Fully controlled:
 // the parent owns the filter state and refetches with query params.
-function TaskFilters({ filters, onChange, projects }) {
+function TaskFilters({ filters, onChange, onReset, projects }) {
   const handleChange = (e) => {
     onChange({ ...filters, [e.target.name]: e.target.value });
   };
+
+  const hasFilters = Boolean(
+    filters.search || filters.project || filters.status || filters.priority
+  );
 
   const selectClass =
     'rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500';
 
   return (
-    <div className="flex flex-col md:flex-row gap-3 mb-6">
+    <div className="mb-6 flex flex-col gap-3 md:flex-row">
       <input
         type="search"
         name="search"
@@ -60,6 +64,16 @@ function TaskFilters({ filters, onChange, projects }) {
         <option value="medium">Medium</option>
         <option value="high">High</option>
       </select>
+
+      {hasFilters && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+        >
+          Clear
+        </button>
+      )}
     </div>
   );
 }

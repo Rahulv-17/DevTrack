@@ -23,7 +23,11 @@ function KanbanColumn({
   return (
     <section
       onDragOver={(e) => onDragOver(e, status)}
-      onDragLeave={onDragLeave}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          onDragLeave();
+        }
+      }}
       onDrop={(e) => onDrop(e, status)}
       className={`flex min-h-[200px] flex-col rounded-2xl border p-3 transition-colors ${
         isDragOver

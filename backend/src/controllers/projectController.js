@@ -1,63 +1,22 @@
 const Project = require('../models/Project');
 const Task = require('../models/Task');
 const { PROJECT_STATUSES } = require('../models/Project');
+const {
+  parseDate,
+  validateRequiredText,
+  validateDescription,
+  validateEnum,
+  findOwnedProject,
+} = require('../utils/validators');
 
-// --- Validation helpers (same style as authController) ---
+const validateName = (name) =>
+  validateRequiredText(name, 'project name', 100);
 
-// Parses a date string from the request body into a Date.
-// Returns { date } on success, { error } on failure.
-// Empty/null/undefined means "no date" and yields { date: undefined }.
-const parseDate = (value, fieldName) => {
-  if (value === undefined || value === null || value === '') {
-    return { date: undefined };
-  }
-  if (typeof value !== 'string') {
-    return { error: `${fieldName} must be a valid date` };
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return { error: `${fieldName} must be a valid date` };
-  }
-  return { date };
-};
-
-const validateName = (name) => {
-  if (typeof name !== 'string' || !name.trim()) return 'Please add a project name';
-  if (name.trim().length > 100) return 'Project name must be at most 100 characters';
-  return null;
-};
-
-const validateDescription = (description) => {
-  if (description === undefined || description === null) return null;
-  if (typeof description !== 'string') return 'Description must be text';
-  if (description.length > 2000) return 'Description must be at most 2000 characters';
-  return null;
-};
-
-const validateStatus = (status) => {
-  if (status === undefined || status === null) return null;
-  if (!PROJECT_STATUSES.includes(status)) {
-    return `Status must be one of: ${PROJECT_STATUSES.join(', ')}`;
-  }
-  return null;
-};
+const validateStatus = (status) =>
+  validateEnum(status, PROJECT_STATUSES, 'Status');
 
 const datesOutOfOrder = (startDate, deadline) =>
   startDate && deadline && deadline < startDate;
-
-// Finds a project by id ONLY if it belongs to the current user.
-// Returns null both when the id doesn't exist and when it belongs to
-// someone else, so callers answer the same 404 either way and never
-// leak whether another user's project exists.
-const findOwnedProject = async (id, ownerId) => {
-  try {
-    return await Project.findOne({ _id: id, owner: ownerId });
-  } catch (err) {
-    // Malformed ObjectId (e.g. /api/projects/abc) — treat as not found.
-    if (err.name === 'CastError') return null;
-    throw err;
-  }
-};
 
 // @route   POST /api/projects
 // @desc    Create a project owned by the current user

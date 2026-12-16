@@ -3,12 +3,6 @@ import { Link } from 'react-router-dom';
 import api from '../api/axiosInstance';
 
 // Reusable task form used by both the create and edit pages.
-// Props:
-//   initialValues - { title, description, project, status, priority, dueDate }
-//                   (dueDate as a 'yyyy-mm-dd' string for the input)
-//   submitLabel   - text for the submit button
-//   onSubmit      - async (values) => void; throws on failure
-// Server errors thrown by onSubmit are shown above the form.
 function TaskForm({ initialValues, submitLabel, onSubmit }) {
   const [form, setForm] = useState({
     title: '',
@@ -20,22 +14,37 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
     ...initialValues,
   });
   const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
   const [projectsError, setProjectsError] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // The project dropdown lists only the current user's projects
-  // (the API returns just theirs).
   useEffect(() => {
+    let cancelled = false;
     async function loadProjects() {
+      setProjectsLoading(true);
       try {
         const { data } = await api.get('/projects');
+        if (cancelled) return;
         setProjects(data);
+        setForm((prev) => {
+          if (prev.project && !data.some((p) => p._id === prev.project)) {
+            return { ...prev, project: '' };
+          }
+          return prev;
+        });
       } catch {
-        setProjectsError('Failed to load your projects. Please try again.');
+        if (!cancelled) {
+          setProjectsError('Failed to load your projects. Please try again.');
+        }
+      } finally {
+        if (!cancelled) setProjectsLoading(false);
       }
     }
     loadProjects();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleChange = (e) => {
@@ -46,14 +55,18 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Client-side checks first; the server validates again.
-    if (!form.title.trim()) return setError('Please add a task title');
+    const title = form.title.trim();
+    if (!title) return setError('Please add a task title');
+    if (title.length > 100) return setError('Task title must be at most 100 characters');
+    if (form.description.length > 2000) {
+      return setError('Description must be at most 2000 characters');
+    }
     if (!form.project) return setError('Please choose a project');
 
     setSubmitting(true);
     try {
       await onSubmit({
-        title: form.title.trim(),
+        title,
         description: form.description.trim(),
         project: form.project,
         status: form.status,
@@ -75,8 +88,8 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
 
   return (
     <div>
-      {error && <p className={alertClass}>{error}</p>}
-      {projectsError && <p className={alertClass}>{projectsError}</p>}
+      {error && <p role="alert" className={alertClass}>{error}</p>}
+      {projectsError && <p role="alert" className={alertClass}>{projectsError}</p>}
 
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <div>
@@ -87,6 +100,7 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
             id="title"
             name="title"
             type="text"
+            maxLength={100}
             placeholder="Enter task title"
             value={form.title}
             onChange={handleChange}
@@ -102,6 +116,7 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
             id="description"
             name="description"
             rows="3"
+            maxLength={2000}
             placeholder="What needs to be done?"
             value={form.description}
             onChange={handleChange}
@@ -113,7 +128,9 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
           <label htmlFor="project" className={labelClass}>
             Project *
           </label>
-          {projects.length === 0 ? (
+          {projectsLoading ? (
+            <p className="text-sm text-slate-400">Loading projects…</p>
+          ) : projects.length === 0 ? (
             <p className="text-sm text-slate-400">
               You don't have any projects yet.{' '}
               <Link to="/projects/new" className="text-indigo-400 hover:text-indigo-300">
@@ -141,7 +158,7 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label htmlFor="status" className={labelClass}>
               Status
@@ -191,13 +208,21 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-lg bg-indigo-600 px-6 py-2 font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
-        >
-          {submitting ? 'Saving…' : submitLabel}
-        </button>
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            type="submit"
+            disabled={submitting || projectsLoading || projects.length === 0}
+            className="rounded-lg bg-indigo-600 px-6 py-2 font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
+          >
+            {submitting ? 'Saving…' : submitLabel}
+          </button>
+          <Link
+            to="/tasks"
+            className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+          >
+            Cancel
+          </Link>
+        </div>
       </form>
     </div>
   );

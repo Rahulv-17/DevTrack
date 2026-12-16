@@ -1,17 +1,22 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 // Frontend route guard. While the session is being restored we show a
-// simple loading message; signed-out visitors are sent to /login.
+// dark-themed loading state; signed-out visitors are sent to /login.
 function ProtectedRoute() {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
-    return <p className="max-w-7xl mx-auto px-4 py-8 text-gray-600">Loading…</p>;
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 text-center text-slate-400">
+        Checking session…
+      </div>
+    );
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   return <Outlet />;

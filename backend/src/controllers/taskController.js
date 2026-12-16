@@ -1,74 +1,26 @@
 const Task = require('../models/Task');
-const Project = require('../models/Project');
 const { TASK_STATUSES, TASK_PRIORITIES } = require('../models/Task');
+const {
+  parseDate,
+  validateRequiredText,
+  validateDescription,
+  validateEnum,
+  escapeRegExp,
+  findOwnedProject,
+} = require('../utils/validators');
 
-// --- Validation helpers (same style as projectController) ---
+const validateTitle = (title) =>
+  validateRequiredText(title, 'task title', 100);
 
-// Parses a date string from the request body into a Date.
-// Returns { date } on success, { error } on failure.
-// Empty/null/undefined means "no date" and yields { date: undefined }.
-const parseDate = (value, fieldName) => {
-  if (value === undefined || value === null || value === '') {
-    return { date: undefined };
-  }
-  if (typeof value !== 'string') {
-    return { error: `${fieldName} must be a valid date` };
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return { error: `${fieldName} must be a valid date` };
-  }
-  return { date };
-};
+const validateStatus = (status) =>
+  validateEnum(status, TASK_STATUSES, 'Status');
 
-const validateTitle = (title) => {
-  if (typeof title !== 'string' || !title.trim()) return 'Please add a task title';
-  if (title.trim().length > 100) return 'Task title must be at most 100 characters';
-  return null;
-};
-
-const validateDescription = (description) => {
-  if (description === undefined || description === null) return null;
-  if (typeof description !== 'string') return 'Description must be text';
-  if (description.length > 2000) return 'Description must be at most 2000 characters';
-  return null;
-};
-
-const validateStatus = (status) => {
-  if (status === undefined || status === null) return null;
-  if (!TASK_STATUSES.includes(status)) {
-    return `Status must be one of: ${TASK_STATUSES.join(', ')}`;
-  }
-  return null;
-};
-
-const validatePriority = (priority) => {
-  if (priority === undefined || priority === null) return null;
-  if (!TASK_PRIORITIES.includes(priority)) {
-    return `Priority must be one of: ${TASK_PRIORITIES.join(', ')}`;
-  }
-  return null;
-};
-
-// Escapes user input before using it in a RegExp, so characters like
-// `[` or `.*` are matched literally instead of acting as regex syntax.
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-// Finds a project by id ONLY if it belongs to the current user.
-// Returns null both when the id doesn't exist and when it belongs to
-// someone else — task create/update answer the same 404 either way.
-const findOwnedProject = async (id, ownerId) => {
-  if (typeof id !== 'string' || !id) return null;
-  try {
-    return await Project.findOne({ _id: id, owner: ownerId });
-  } catch (err) {
-    if (err.name === 'CastError') return null;
-    throw err;
-  }
-};
+const validatePriority = (priority) =>
+  validateEnum(priority, TASK_PRIORITIES, 'Priority');
 
 // Finds a task by id ONLY if it belongs to the current user.
 const findOwnedTask = async (id, ownerId) => {
+  if (typeof id !== 'string' || !id) return null;
   try {
     return await Task.findOne({ _id: id, owner: ownerId });
   } catch (err) {
