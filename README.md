@@ -3,8 +3,7 @@
 DevTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) application built for developers to organize projects, manage tasks with priorities and due dates, track work on an interactive Kanban board, and monitor progress from a live dashboard with strict per-user data isolation.
 
 ### Live Deployment
-- **Frontend (Vercel + Custom Domain):** [https://devtrack.rahulvaddi.me](https://devtrack.rahulvaddi.me) *(Fallback: [https://devtrack-neon-iota.vercel.app](https://devtrack-neon-iota.vercel.app))*
-- **Backend API (Render):** [https://devtrack-7li9.onrender.com/api/health](https://devtrack-7li9.onrender.com/api/health) *(Note: Render free-tier instances sleep after inactivity; the first request after idle may take ~30–50s to wake up.)*
+-  [https://devtrack.rahulvaddi.me](https://devtrack.rahulvaddi.me) 
 
 ---
 
