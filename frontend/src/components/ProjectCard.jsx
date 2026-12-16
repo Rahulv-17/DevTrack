@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-// Formats an ISO date string as yyyy-mm-dd, or '—' when absent.
 const formatDate = (value) => (value ? value.slice(0, 10) : '—');
 
 const STATUS_STYLES = {
-  'not-started': 'bg-slate-700/60 text-slate-200',
-  'in-progress': 'bg-blue-500/20 text-blue-300',
-  completed: 'bg-emerald-500/20 text-emerald-300',
+  'not-started': 'border-white/10 bg-white/[0.06] text-slate-300',
+  'in-progress': 'border-teal-400/25 bg-teal-500/15 text-teal-300',
+  completed: 'border-emerald-400/25 bg-emerald-500/15 text-emerald-300',
 };
 
 const STATUS_LABELS = {
@@ -16,13 +15,17 @@ const STATUS_LABELS = {
   completed: 'Completed',
 };
 
-// One project on the list page: details, Edit/View links, Delete button.
+// Obsidian bento project card.
 function ProjectCard({ project, onDelete }) {
   const [deleting, setDeleting] = useState(false);
 
   const handleDelete = async () => {
     if (deleting) return;
-    if (window.confirm(`Delete "${project.name}"? Its tasks will also be deleted. This cannot be undone.`)) {
+    if (
+      window.confirm(
+        `Delete "${project.name}"? Its tasks will also be deleted. This cannot be undone.`
+      )
+    ) {
       setDeleting(true);
       try {
         await onDelete(project._id);
@@ -33,41 +36,51 @@ function ProjectCard({ project, onDelete }) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-      <div className="flex items-start justify-between gap-4">
-        <h2 className="text-xl font-semibold text-white">{project.name}</h2>
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLES[project.status] || STATUS_STYLES['not-started']}`}
-        >
-          {STATUS_LABELS[project.status] || project.status}
-        </span>
+    <div className="bento-card-hover flex flex-col justify-between p-6">
+      <div>
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="font-display text-xl font-semibold text-white">
+            {project.name}
+          </h2>
+          <span
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${STATUS_STYLES[project.status] || STATUS_STYLES['not-started']}`}
+          >
+            {STATUS_LABELS[project.status] || project.status}
+          </span>
+        </div>
+
+        {project.description && (
+          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-slate-400">
+            {project.description}
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap gap-3 font-mono text-xs text-slate-400">
+          <span className="rounded-lg border border-white/[0.06] bg-[#090b11] px-2.5 py-1">
+            Start: {formatDate(project.startDate)}
+          </span>
+          <span className="rounded-lg border border-white/[0.06] bg-[#090b11] px-2.5 py-1">
+            Deadline: {formatDate(project.deadline)}
+          </span>
+        </div>
       </div>
 
-      {project.description && (
-        <p className="mt-2 text-slate-400">{project.description}</p>
-      )}
-
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
-        <span>Start: {formatDate(project.startDate)}</span>
-        <span>Deadline: {formatDate(project.deadline)}</span>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-4">
+      <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/[0.06] pt-4 text-xs font-medium">
         <Link
           to={`/projects/${project._id}/edit`}
-          className="text-sm text-indigo-400 hover:text-indigo-300"
+          className="text-teal-300 transition-colors hover:text-teal-200"
         >
           Edit
         </Link>
         <Link
           to={`/tasks?project=${project._id}`}
-          className="text-sm text-slate-300 hover:text-white"
+          className="text-slate-300 transition-colors hover:text-white"
         >
           View Tasks
         </Link>
         <Link
           to={`/board?project=${project._id}`}
-          className="text-sm text-slate-300 hover:text-white"
+          className="text-slate-300 transition-colors hover:text-white"
         >
           View Board
         </Link>
@@ -75,7 +88,7 @@ function ProjectCard({ project, onDelete }) {
           type="button"
           disabled={deleting}
           onClick={handleDelete}
-          className="text-sm text-red-400 hover:text-red-300 disabled:opacity-50"
+          className="ml-auto text-rose-400 transition-colors hover:text-rose-300 disabled:opacity-50"
         >
           {deleting ? 'Deleting…' : 'Delete'}
         </button>

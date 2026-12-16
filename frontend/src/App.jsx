@@ -17,14 +17,14 @@ import Board from './pages/Board';
 function NotFound() {
   return (
     <div className="mx-auto max-w-md px-4 py-16 text-center">
-      <h1 className="text-3xl font-bold text-white">Page not found</h1>
-      <p className="mt-2 text-slate-400">The page you requested does not exist.</p>
-      <Link
-        to="/"
-        className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
-      >
-        Back to Home
-      </Link>
+      <div className="bento-card p-8">
+        <p className="font-mono text-xs uppercase tracking-widest text-teal-400">404</p>
+        <h1 className="mt-2 font-display text-3xl font-bold text-white">Page not found</h1>
+        <p className="mt-2 text-sm text-slate-400">The page you requested does not exist.</p>
+        <Link to="/" className="btn-primary mt-6">
+          Back to Home
+        </Link>
+      </div>
     </div>
   );
 }

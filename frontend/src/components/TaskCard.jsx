@@ -1,12 +1,12 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-// Formats an ISO date string as yyyy-mm-dd, or '—' when absent.
 const formatDate = (value) => (value ? value.slice(0, 10) : '—');
 
 const STATUS_STYLES = {
-  todo: 'bg-slate-700/60 text-slate-200',
-  'in-progress': 'bg-blue-500/20 text-blue-300',
-  completed: 'bg-emerald-500/20 text-emerald-300',
+  todo: 'border-teal-400/25 bg-teal-500/15 text-teal-300',
+  'in-progress': 'border-lime-400/25 bg-lime-500/15 text-lime-300',
+  completed: 'border-emerald-400/25 bg-emerald-500/15 text-emerald-300',
 };
 
 const STATUS_LABELS = {
@@ -16,63 +16,87 @@ const STATUS_LABELS = {
 };
 
 const PRIORITY_STYLES = {
-  low: 'bg-emerald-500/20 text-emerald-300',
-  medium: 'bg-amber-500/20 text-amber-300',
-  high: 'bg-red-500/20 text-red-300',
+  low: 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300',
+  medium: 'border-amber-400/20 bg-amber-500/10 text-amber-300',
+  high: 'border-rose-400/25 bg-rose-500/15 text-rose-300',
 };
 
-// One task on the list page: details, pills, Edit link, Delete button.
 function TaskCard({ task, onDelete }) {
-  const handleDelete = () => {
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (deleting) return;
     if (window.confirm(`Delete "${task.title}"? This cannot be undone.`)) {
-      onDelete(task._id);
+      setDeleting(true);
+      try {
+        await onDelete(task._id);
+      } finally {
+        setDeleting(false);
+      }
     }
   };
 
-  // Overdue = due date in the past and not completed yet.
   const isOverdue =
     task.dueDate &&
     task.status !== 'completed' &&
     new Date(task.dueDate) < new Date(new Date().toDateString());
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-      <div className="flex items-start justify-between gap-4">
-        <h3 className="text-lg font-semibold text-white">{task.title}</h3>
-        <div className="flex shrink-0 gap-2">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${PRIORITY_STYLES[task.priority] || PRIORITY_STYLES.medium}`}
-          >
-            {task.priority}
+    <div className="bento-card-hover flex flex-col justify-between p-5">
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-display text-lg font-semibold text-white">
+            {task.title}
+          </h3>
+          <div className="flex shrink-0 gap-1.5">
+            <span
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] capitalize ${PRIORITY_STYLES[task.priority] || PRIORITY_STYLES.medium}`}
+            >
+              {task.priority}
+            </span>
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${STATUS_STYLES[task.status] || STATUS_STYLES.todo}`}
+            >
+              {STATUS_LABELS[task.status] || task.status}
+            </span>
+          </div>
+        </div>
+
+        {task.description && (
+          <p className="mt-2 line-clamp-2 text-sm text-slate-400">{task.description}</p>
+        )}
+
+        <div className="mt-4 flex flex-wrap gap-2.5 font-mono text-xs text-slate-400">
+          <span className="rounded-lg border border-white/[0.06] bg-[#090b11] px-2.5 py-1">
+            {task.project?.name || 'No project'}
           </span>
           <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLES[task.status] || STATUS_STYLES.todo}`}
+            className={`rounded-lg border px-2.5 py-1 ${
+              isOverdue
+                ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                : 'border-white/[0.06] bg-[#090b11]'
+            }`}
           >
-            {STATUS_LABELS[task.status] || task.status}
+            Due: {formatDate(task.dueDate)}
+            {isOverdue ? ' (overdue)' : ''}
           </span>
         </div>
       </div>
 
-      {task.description && <p className="mt-2 text-slate-400">{task.description}</p>}
-
-      <div className="mt-3 space-x-4 text-sm text-slate-500">
-        <span>Project: {task.project?.name || '—'}</span>
-        <span className={isOverdue ? 'font-medium text-red-400' : ''}>
-          Due: {formatDate(task.dueDate)}
-          {isOverdue ? ' (overdue)' : ''}
-        </span>
-      </div>
-
-      <div className="mt-4 flex gap-4">
-        <Link to={`/tasks/${task._id}/edit`} className="text-sm text-indigo-400 hover:text-indigo-300">
+      <div className="mt-4 flex items-center gap-4 border-t border-white/[0.06] pt-3.5 text-xs font-medium">
+        <Link
+          to={`/tasks/${task._id}/edit`}
+          className="text-teal-300 transition-colors hover:text-teal-200"
+        >
           Edit
         </Link>
         <button
           type="button"
+          disabled={deleting}
           onClick={handleDelete}
-          className="text-sm text-red-400 hover:text-red-300"
+          className="ml-auto text-rose-400 transition-colors hover:text-rose-300 disabled:opacity-50"
         >
-          Delete
+          {deleting ? 'Deleting…' : 'Delete'}
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { IconArrowRight, IconLogo } from '../components/Icons';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -51,105 +52,111 @@ function Register() {
     }
   };
 
-  const inputClass =
-    'w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500';
-  const labelClass = 'mb-1 block text-sm font-medium text-slate-300';
+  const labelClass = 'mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400';
 
   return (
     <div className="mx-auto max-w-md px-4">
-      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
-        <h2 className="mb-1 text-2xl font-bold text-white">Create your account</h2>
-        <p className="mb-6 text-sm text-slate-400">Start tracking your projects and tasks.</p>
+      <div className="bento-card relative overflow-hidden p-8">
+        <div className="pointer-events-none -right-12 -top-12 absolute h-40 w-40 rounded-full bg-emerald-500/10 blur-2xl" />
 
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-300"
-          >
-            {error}
+        <div className="relative">
+          <div className="mb-6 flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-400/25 bg-teal-500/15 text-teal-300">
+              <IconLogo className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="font-display text-2xl font-bold text-white">Create account</h2>
+              <p className="text-xs text-slate-400">Start tracking your projects and tasks.</p>
+            </div>
+          </div>
+
+          {error && (
+            <p
+              role="alert"
+              className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300"
+            >
+              {error}
+            </p>
+          )}
+
+          <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+            <div>
+              <label htmlFor="name" className={labelClass}>
+                Name
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                maxLength={100}
+                placeholder="Your full name"
+                value={form.name}
+                onChange={handleChange}
+                className="input-obsidian"
+              />
+            </div>
+            <div>
+              <label htmlFor="email" className={labelClass}>
+                Email
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+                placeholder="you@domain.com"
+                value={form.email}
+                onChange={handleChange}
+                className="input-obsidian"
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className={labelClass}>
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                maxLength={128}
+                placeholder="At least 8 characters"
+                value={form.password}
+                onChange={handleChange}
+                className="input-obsidian"
+              />
+            </div>
+            <div>
+              <label htmlFor="confirmPassword" className={labelClass}>
+                Confirm Password
+              </label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                maxLength={128}
+                placeholder="Confirm your password"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                className="input-obsidian"
+              />
+            </div>
+            <button type="submit" disabled={submitting} className="btn-primary mt-2 w-full">
+              {submitting ? 'Creating account…' : 'Create Account'}
+              {!submitting && <IconArrowRight className="h-4 w-4" />}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-400">
+            Already have an account?{' '}
+            <Link to="/login" className="font-medium text-teal-300 hover:text-teal-200">
+              Sign in
+            </Link>
           </p>
-        )}
-
-        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-          <div>
-            <label htmlFor="name" className={labelClass}>
-              Name
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              maxLength={100}
-              placeholder="Enter your name"
-              value={form.name}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="email" className={labelClass}>
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              maxLength={254}
-              placeholder="Enter your email"
-              value={form.email}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className={labelClass}>
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              maxLength={128}
-              placeholder="At least 8 characters"
-              value={form.password}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="confirmPassword" className={labelClass}>
-              Confirm Password
-            </label>
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              maxLength={128}
-              placeholder="Confirm your password"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
-          >
-            {submitting ? 'Creating account…' : 'Create Account'}
-          </button>
-        </form>
-
-        <p className="mt-4 text-center text-sm text-slate-400">
-          Already have an account?{' '}
-          <Link to="/login" className="text-indigo-400 hover:text-indigo-300">
-            Sign in
-          </Link>
-        </p>
+        </div>
       </div>
     </div>
   );

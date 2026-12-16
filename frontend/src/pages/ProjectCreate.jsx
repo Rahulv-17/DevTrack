@@ -2,8 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api/axiosInstance';
 import ProjectForm from '../components/ProjectForm';
 
-// Create-project page. The form handles validation/errors; on success
-// we go back to the list, where the new project appears.
 function ProjectCreate() {
   const navigate = useNavigate();
 
@@ -14,8 +12,13 @@ function ProjectCreate() {
 
   return (
     <div className="mx-auto max-w-2xl px-4">
-      <h1 className="mb-6 text-3xl font-bold tracking-tight text-white">New Project</h1>
-      <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+      <p className="font-mono text-xs uppercase tracking-widest text-teal-400">
+        Portfolio
+      </p>
+      <h1 className="mb-6 mt-1 font-display text-3xl font-bold tracking-tight text-white">
+        New Project
+      </h1>
+      <div className="bento-card p-6 sm:p-8">
         <ProjectForm submitLabel="Create Project" onSubmit={handleCreate} />
       </div>
     </div>

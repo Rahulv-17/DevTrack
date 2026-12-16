@@ -3,10 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/axiosInstance';
 import ProjectForm from '../components/ProjectForm';
 
-// <input type="date"> needs yyyy-mm-dd; API dates are full ISO strings.
 const toDateInputValue = (value) => (value ? value.slice(0, 10) : '');
 
-// Edit-project page: loads the project, pre-fills the form, saves changes.
 function ProjectEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -43,21 +41,26 @@ function ProjectEdit() {
 
   return (
     <div className="mx-auto max-w-2xl px-4">
-      <h1 className="mb-6 text-3xl font-bold tracking-tight text-white">Edit Project</h1>
+      <p className="font-mono text-xs uppercase tracking-widest text-teal-400">
+        Portfolio
+      </p>
+      <h1 className="mb-6 mt-1 font-display text-3xl font-bold tracking-tight text-white">
+        Edit Project
+      </h1>
 
       {error ? (
         <div className="space-y-4">
-          <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-300">
+          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
             {error}
           </p>
-          <Link to="/projects" className="inline-block text-sm text-indigo-400 hover:text-indigo-300">
+          <Link to="/projects" className="btn-secondary">
             ← Back to Projects
           </Link>
         </div>
       ) : !initialValues ? (
-        <div className="h-72 animate-pulse rounded-2xl border border-slate-800 bg-slate-900" />
+        <div className="h-72 animate-pulse rounded-2xl border border-white/[0.06] bg-[#0c0f17]" />
       ) : (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <div className="bento-card p-6 sm:p-8">
           <ProjectForm
             initialValues={initialValues}
             submitLabel="Save Changes"

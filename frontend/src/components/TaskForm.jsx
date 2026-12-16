@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axiosInstance';
 
-// Reusable task form used by both the create and edit pages.
+// Reusable task form used by both Create and Edit pages.
 function TaskForm({ initialValues, submitLabel, onSubmit }) {
   const [form, setForm] = useState({
     title: '',
@@ -80,11 +80,9 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
     }
   };
 
-  const inputClass =
-    'w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500';
-  const labelClass = 'mb-1 block text-sm font-medium text-slate-300';
+  const labelClass = 'mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400';
   const alertClass =
-    'mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-300';
+    'mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300';
 
   return (
     <div>
@@ -101,10 +99,10 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
             name="title"
             type="text"
             maxLength={100}
-            placeholder="Enter task title"
+            placeholder="e.g. Implement JWT cookie refresh"
             value={form.title}
             onChange={handleChange}
-            className={inputClass}
+            className="input-obsidian"
           />
         </div>
 
@@ -120,7 +118,7 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
             placeholder="What needs to be done?"
             value={form.description}
             onChange={handleChange}
-            className={inputClass}
+            className="input-obsidian"
           />
         </div>
 
@@ -129,11 +127,11 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
             Project *
           </label>
           {projectsLoading ? (
-            <p className="text-sm text-slate-400">Loading projects…</p>
+            <p className="font-mono text-xs text-slate-400">Loading projects…</p>
           ) : projects.length === 0 ? (
             <p className="text-sm text-slate-400">
               You don't have any projects yet.{' '}
-              <Link to="/projects/new" className="text-indigo-400 hover:text-indigo-300">
+              <Link to="/projects/new" className="font-medium text-teal-300 hover:text-teal-200">
                 Create a project first
               </Link>
               .
@@ -144,7 +142,7 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
               name="project"
               value={form.project}
               onChange={handleChange}
-              className={inputClass}
+              className="input-obsidian"
             >
               <option value="" disabled>
                 Choose a project
@@ -168,7 +166,7 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
               name="status"
               value={form.status}
               onChange={handleChange}
-              className={inputClass}
+              className="input-obsidian"
             >
               <option value="todo">To Do</option>
               <option value="in-progress">In Progress</option>
@@ -185,7 +183,7 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
               name="priority"
               value={form.priority}
               onChange={handleChange}
-              className={inputClass}
+              className="input-obsidian"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -203,7 +201,7 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
               type="date"
               value={form.dueDate}
               onChange={handleChange}
-              className={inputClass}
+              className="input-obsidian font-mono text-xs"
             />
           </div>
         </div>
@@ -212,14 +210,11 @@ function TaskForm({ initialValues, submitLabel, onSubmit }) {
           <button
             type="submit"
             disabled={submitting || projectsLoading || projects.length === 0}
-            className="rounded-lg bg-indigo-600 px-6 py-2 font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
+            className="btn-primary"
           >
             {submitting ? 'Saving…' : submitLabel}
           </button>
-          <Link
-            to="/tasks"
-            className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-          >
+          <Link to="/tasks" className="btn-secondary">
             Cancel
           </Link>
         </div>

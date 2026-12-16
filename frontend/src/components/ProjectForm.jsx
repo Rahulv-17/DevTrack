@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-// Reusable project form used by both the create and edit pages.
+// Reusable project form used by both Create and Edit pages.
 function ProjectForm({ initialValues, submitLabel, onSubmit }) {
   const [form, setForm] = useState({
     name: '',
@@ -48,16 +48,14 @@ function ProjectForm({ initialValues, submitLabel, onSubmit }) {
     }
   };
 
-  const inputClass =
-    'w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500';
-  const labelClass = 'mb-1 block text-sm font-medium text-slate-300';
+  const labelClass = 'mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400';
 
   return (
     <div>
       {error && (
         <p
           role="alert"
-          className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-300"
+          className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300"
         >
           {error}
         </p>
@@ -73,10 +71,10 @@ function ProjectForm({ initialValues, submitLabel, onSubmit }) {
             name="name"
             type="text"
             maxLength={100}
-            placeholder="Enter project name"
+            placeholder="e.g. Cloud API Refactor"
             value={form.name}
             onChange={handleChange}
-            className={inputClass}
+            className="input-obsidian"
           />
         </div>
 
@@ -92,7 +90,7 @@ function ProjectForm({ initialValues, submitLabel, onSubmit }) {
             placeholder="What is this project about?"
             value={form.description}
             onChange={handleChange}
-            className={inputClass}
+            className="input-obsidian"
           />
         </div>
 
@@ -107,7 +105,7 @@ function ProjectForm({ initialValues, submitLabel, onSubmit }) {
               type="date"
               value={form.startDate}
               onChange={handleChange}
-              className={inputClass}
+              className="input-obsidian font-mono text-xs"
             />
           </div>
           <div>
@@ -120,7 +118,7 @@ function ProjectForm({ initialValues, submitLabel, onSubmit }) {
               type="date"
               value={form.deadline}
               onChange={handleChange}
-              className={inputClass}
+              className="input-obsidian font-mono text-xs"
             />
           </div>
         </div>
@@ -134,7 +132,7 @@ function ProjectForm({ initialValues, submitLabel, onSubmit }) {
             name="status"
             value={form.status}
             onChange={handleChange}
-            className={inputClass}
+            className="input-obsidian"
           >
             <option value="not-started">Not started</option>
             <option value="in-progress">In progress</option>
@@ -143,17 +141,10 @@ function ProjectForm({ initialValues, submitLabel, onSubmit }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-lg bg-indigo-600 px-6 py-2 font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
-          >
+          <button type="submit" disabled={submitting} className="btn-primary">
             {submitting ? 'Saving…' : submitLabel}
           </button>
-          <Link
-            to="/projects"
-            className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-          >
+          <Link to="/projects" className="btn-secondary">
             Cancel
           </Link>
         </div>

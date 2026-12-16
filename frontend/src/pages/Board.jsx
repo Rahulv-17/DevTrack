@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axiosInstance';
 import KanbanColumn from '../components/KanbanColumn';
+import { IconPlus } from '../components/Icons';
 
 const COLUMNS = [
   { status: 'todo', title: 'To Do' },
@@ -9,15 +10,12 @@ const COLUMNS = [
   { status: 'completed', title: 'Completed' },
 ];
 
-// Kanban board. Tasks come from GET /api/tasks (populated project);
-// moves go through PATCH /api/tasks/:id/status so MongoDB is always
-// the source of truth. Moves are applied optimistically and reverted
-// per-task if the save fails.
+// Kanban board synced to MongoDB via PATCH /api/tasks/:id/status.
 function Board() {
   const [searchParams] = useSearchParams();
   const projectParam = searchParams.get('project') || '';
 
-  const [tasks, setTasks] = useState(null); // null = not loaded yet
+  const [tasks, setTasks] = useState(null);
   const [projects, setProjects] = useState([]);
   const [projectFilter, setProjectFilter] = useState(projectParam);
   const [error, setError] = useState('');
@@ -55,14 +53,12 @@ function Board() {
         const { data } = await api.get('/projects');
         setProjects(data);
       } catch {
-        // Non-fatal: the filter dropdown just stays empty.
+        // Non-fatal: the filter dropdown stays empty.
       }
     }
     loadProjects();
   }, []);
 
-  // Optimistic status move per task: update the UI immediately, persist to
-  // MongoDB, and revert only that task to its prior status if the request fails.
   const moveTask = useCallback(
     async (taskId, newStatus) => {
       const current = tasks?.find((t) => t._id === taskId);
@@ -107,7 +103,6 @@ function Board() {
     }
   };
 
-  // --- Native HTML5 drag-and-drop ---
   const handleDragStart = (e, taskId) => {
     setDraggedId(taskId);
     e.dataTransfer.setData('text/plain', taskId);
@@ -135,11 +130,16 @@ function Board() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Board</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Drag cards between columns, or use the arrow buttons on each card.
+          <p className="font-mono text-xs uppercase tracking-widest text-teal-400">
+            Workflow
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-white">
+            Kanban Board
+          </h1>
+          <p className="mt-1 text-xs text-slate-400">
+            Drag cards between columns or use the arrow buttons to update status.
           </p>
         </div>
 
@@ -147,7 +147,7 @@ function Board() {
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="rounded-xl border border-white/10 bg-[#0b0e14] px-3.5 py-2.5 text-sm text-slate-200 focus:border-teal-400/50 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             aria-label="Filter board by project"
           >
             <option value="">All projects</option>
@@ -159,20 +159,21 @@ function Board() {
           </select>
           <Link
             to={`/tasks/new${projectFilter ? `?project=${projectFilter}` : ''}`}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+            className="btn-primary"
           >
-            + New Task
+            <IconPlus className="h-4 w-4" />
+            New Task
           </Link>
         </div>
       </div>
 
       {error && (
-        <div className="mb-6 flex items-center justify-between rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
-          <p className="text-sm text-red-300">{error}</p>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3">
+          <p className="text-sm text-rose-300">{error}</p>
           <button
             type="button"
             onClick={loadBoard}
-            className="rounded-md bg-red-500/20 px-3 py-1.5 text-sm font-medium text-red-200 transition-colors hover:bg-red-500/30"
+            className="rounded-xl border border-rose-400/30 bg-rose-500/20 px-3.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/30"
           >
             Retry
           </button>
@@ -180,30 +181,31 @@ function Board() {
       )}
 
       {tasks === null ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-64 animate-pulse rounded-2xl border border-slate-800 bg-slate-900"
+              className="h-64 animate-pulse rounded-2xl border border-white/[0.06] bg-[#0c0f17]"
             />
           ))}
         </div>
       ) : tasks.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-12 text-center">
-          <p className="text-slate-400">
+        <div className="bento-card border-dashed p-12 text-center">
+          <p className="text-sm text-slate-400">
             {projectFilter
               ? 'No tasks in this project yet.'
               : "You don't have any tasks yet. Create one to get the board moving."}
           </p>
           <Link
             to={`/tasks/new${projectFilter ? `?project=${projectFilter}` : ''}`}
-            className="mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500"
+            className="btn-primary mt-4"
           >
-            + New Task
+            <IconPlus className="h-4 w-4" />
+            New Task
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {COLUMNS.map((col) => (
             <KanbanColumn
               key={col.status}

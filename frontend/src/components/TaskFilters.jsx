@@ -1,5 +1,6 @@
-// Search + filter controls for the tasks list. Fully controlled:
-// the parent owns the filter state and refetches with query params.
+import { IconSearch } from './Icons';
+
+// Search + filter controls for the tasks list.
 function TaskFilters({ filters, onChange, onReset, projects }) {
   const handleChange = (e) => {
     onChange({ ...filters, [e.target.name]: e.target.value });
@@ -10,19 +11,22 @@ function TaskFilters({ filters, onChange, onReset, projects }) {
   );
 
   const selectClass =
-    'rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500';
+    'rounded-xl border border-white/10 bg-[#0b0e14] px-3.5 py-2.5 text-sm text-slate-200 focus:border-teal-400/50 focus:outline-none focus:ring-2 focus:ring-teal-500/20';
 
   return (
-    <div className="mb-6 flex flex-col gap-3 md:flex-row">
-      <input
-        type="search"
-        name="search"
-        placeholder="Search tasks…"
-        value={filters.search}
-        onChange={handleChange}
-        className={`${selectClass} flex-1`}
-        aria-label="Search tasks"
-      />
+    <div className="bento-card mb-6 flex flex-col gap-3 p-3.5 md:flex-row">
+      <div className="relative flex-1">
+        <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+        <input
+          type="search"
+          name="search"
+          placeholder="Search tasks by title or description…"
+          value={filters.search}
+          onChange={handleChange}
+          className={`${selectClass} w-full pl-10`}
+          aria-label="Search tasks"
+        />
+      </div>
 
       <select
         name="project"
@@ -66,11 +70,7 @@ function TaskFilters({ filters, onChange, onReset, projects }) {
       </select>
 
       {hasFilters && (
-        <button
-          type="button"
-          onClick={onReset}
-          className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-        >
+        <button type="button" onClick={onReset} className="btn-secondary">
           Clear
         </button>
       )}

@@ -1,20 +1,16 @@
 import { Link } from 'react-router-dom';
 
-// Formats an ISO date string as yyyy-mm-dd, or '—' when absent.
 const formatDate = (value) => (value ? value.slice(0, 10) : '—');
 
 const PRIORITY_STYLES = {
-  low: 'bg-emerald-500/20 text-emerald-300',
-  medium: 'bg-amber-500/20 text-amber-300',
-  high: 'bg-red-500/20 text-red-300',
+  low: 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300',
+  medium: 'border-amber-400/20 bg-amber-500/10 text-amber-300',
+  high: 'border-rose-400/25 bg-rose-500/15 text-rose-300',
 };
 
-// Column order, used to compute the move buttons.
 const COLUMN_ORDER = ['todo', 'in-progress', 'completed'];
 
-// One draggable task card on the board.
-// Move buttons (←/→) change status without dragging — the reliable,
-// keyboard-accessible path; dragging is a progressive enhancement.
+// Draggable obsidian Kanban card with keyboard-accessible move buttons.
 function KanbanCard({ task, onMove, onDelete, onDragStart }) {
   const index = COLUMN_ORDER.indexOf(task.status);
   const prevStatus = index > 0 ? COLUMN_ORDER[index - 1] : null;
@@ -31,71 +27,72 @@ function KanbanCard({ task, onMove, onDelete, onDragStart }) {
     }
   };
 
-  const moveButtons = [
-    prevStatus && (
-      <button
-        key="prev"
-        type="button"
-        onClick={() => onMove(task, prevStatus)}
-        className="rounded-md bg-slate-800 px-2 py-1 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
-        aria-label={`Move "${task.title}" back`}
-      >
-        ←
-      </button>
-    ),
-    nextStatus && (
-      <button
-        key="next"
-        type="button"
-        onClick={() => onMove(task, nextStatus)}
-        className="rounded-md bg-slate-800 px-2 py-1 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
-        aria-label={`Move "${task.title}" forward`}
-      >
-        →
-      </button>
-    ),
-  ].filter(Boolean);
-
   return (
     <div
       draggable
       onDragStart={(e) => onDragStart(e, task._id)}
-      className="cursor-grab rounded-xl border border-slate-700/70 bg-slate-800/80 p-4 shadow-sm transition-colors hover:border-slate-600 active:cursor-grabbing"
+      className="cursor-grab rounded-xl border border-white/[0.08] bg-[#090c13] p-4 shadow-sm transition-all hover:border-teal-400/30 active:cursor-grabbing"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h4 className="font-medium text-slate-100">{task.title}</h4>
+      <div className="flex items-start justify-between gap-2.5">
+        <h4 className="font-display text-sm font-semibold text-white">
+          {task.title}
+        </h4>
         <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${PRIORITY_STYLES[task.priority] || PRIORITY_STYLES.medium}`}
+          className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] capitalize ${PRIORITY_STYLES[task.priority] || PRIORITY_STYLES.medium}`}
         >
           {task.priority}
         </span>
       </div>
 
       {task.description && (
-        <p className="mt-1 line-clamp-2 text-sm text-slate-400">{task.description}</p>
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+          {task.description}
+        </p>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-        <span>{task.project?.name || 'No project'}</span>
-        <span className={isOverdue ? 'font-medium text-red-400' : ''}>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-slate-500">
+        <span className="text-slate-400">{task.project?.name || 'No project'}</span>
+        <span className={isOverdue ? 'font-medium text-rose-300' : ''}>
           Due {formatDate(task.dueDate)}
-          {isOverdue ? ' (overdue)' : ''}
+          {isOverdue ? ' · overdue' : ''}
         </span>
       </div>
 
-      <div className="mt-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {moveButtons}
+      <div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-2.5">
+        <div className="flex items-center gap-1.5">
+          {prevStatus && (
+            <button
+              type="button"
+              onClick={() => onMove(task, prevStatus)}
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-xs text-slate-200 transition-colors hover:border-teal-400/30 hover:text-teal-200"
+              aria-label={`Move "${task.title}" back`}
+            >
+              ←
+            </button>
+          )}
+          {nextStatus && (
+            <button
+              type="button"
+              onClick={() => onMove(task, nextStatus)}
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-xs text-slate-200 transition-colors hover:border-teal-400/30 hover:text-teal-200"
+              aria-label={`Move "${task.title}" forward`}
+            >
+              →
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3 text-xs font-medium">
           <Link
             to={`/tasks/${task._id}/edit`}
-            className="text-xs font-medium text-indigo-400 hover:text-indigo-300"
+            className="text-teal-300 hover:text-teal-200"
           >
             Edit
           </Link>
           <button
             type="button"
             onClick={handleDelete}
-            className="text-xs font-medium text-red-400 hover:text-red-300"
+            className="text-rose-400 hover:text-rose-300"
           >
             Delete
           </button>

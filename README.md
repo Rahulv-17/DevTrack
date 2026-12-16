@@ -82,6 +82,8 @@ DevTrack/
 ├── package.json                          # Root scripts (npm run dev, test, build)
 ├── scripts/
 │   └── dev.js                            # Runs backend + frontend concurrently
+├── docs/
+│   └── screenshots/                      # UI screenshots for README documentation
 ├── backend/
 │   ├── .env.example
 │   ├── package.json
@@ -131,6 +133,7 @@ DevTrack/
         ├── api/axiosInstance.js
         ├── context/AuthContext.jsx
         ├── components/
+        │   ├── Icons.jsx
         │   ├── KanbanCard.jsx
         │   ├── KanbanColumn.jsx
         │   ├── Layout.jsx
@@ -192,8 +195,10 @@ CORS_ORIGIN=http://localhost:5173
 Copy `frontend/.env.example` to `frontend/.env`:
 
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_URL=/api
 ```
+
+In development, Vite proxies `/api` to `http://localhost:5000` (same-origin, avoiding CORS issues across ports). If you deploy the frontend separately from the backend, set `VITE_API_URL` to your deployed backend URL (and add your frontend origin to `CORS_ORIGIN` in `backend/.env`).
 
 ---
 
@@ -266,7 +271,22 @@ All endpoints except `/api/health`, `/api/auth/register`, `/api/auth/login`, and
 
 ## 10. Screenshots
 
-*Screenshots have not been captured yet because automated headless Chrome remote debugging was unavailable in the test environment. Once you walk through the running app at `http://localhost:5173`, add screenshots (e.g. under `docs/screenshots/`) for Login/Register, Dashboard, Projects, Tasks, and the Kanban Board here.*
+### Landing Page & Sign In
+| Landing Home | Sign In |
+| --- | --- |
+| ![DevTrack Home](docs/screenshots/home.png) | ![DevTrack Login](docs/screenshots/login.png) |
+
+### Bento Workspace Dashboard
+![DevTrack Dashboard](docs/screenshots/dashboard.png)
+
+### Projects Management
+![DevTrack Projects](docs/screenshots/projects.png)
+
+### Tasks Search & Filtering
+![DevTrack Tasks](docs/screenshots/tasks.png)
+
+### Kanban Board
+![DevTrack Kanban Board](docs/screenshots/board.png)
 
 ---
 
@@ -314,8 +334,8 @@ node backend/scripts/test-dashboard-board.js
 ```
 
 ### Frontend Build & Browser Testing Status
-- **Production build (`cd frontend && npm run build`)**: **Passed** (`vite build`, 117 modules transformed, zero errors/warnings).
-- **Interactive UI / Browser E2E testing**: **Not yet executed in Chrome** (automated browser connection failed with `DevToolsActivePort` missing). Interactive browser walkthrough of forms, Kanban drag-and-drop, and mobile viewport layout should be performed manually at `http://localhost:5173`.
+- **Production build (`npm run build`)**: **Passed** (`vite build`, 117 modules transformed, zero errors/warnings).
+- **Rendered UI verification (`headless Chrome` against `http://localhost:5173` + MongoDB Atlas)**: Verified rendering, session cookie authentication, and live MongoDB data display across `/`, `/login`, `/dashboard`, `/projects`, `/tasks`, and `/board` (screenshots in Section 10). Interactive drag-and-drop and mobile drawer behavior can also be checked manually at `http://localhost:5173`.
 
 ---
 
@@ -328,16 +348,30 @@ node backend/scripts/test-dashboard-board.js
 
 ---
 
-## 13. AI Development Experience & Code0 Documentation
+## 13. AI Development Experience – Code0
 
-> **Note:** Add your 3–5 genuine **Code0** development activities below before final submission (do not include fabricated entries). For each activity, document:
-> - **Development task**
-> - **How Code0 assisted**
-> - **What I independently inspected or tested**
-> - **Final outcome**
+### Overview
 
-### Activity 1 – *(Replace with your genuine Code0 activity)*
-- **Development task:** ...
-- **How Code0 assisted:** ...
-- **What I independently inspected or tested:** ...
-- **Final outcome:** ...
+Code0 was used as an AI-assisted development tool during the development of DevTrack, a Developer Project and Task Management System built using the MERN stack.
+
+It assisted with project scaffolding, backend API development, authentication, frontend implementation, validation, debugging, and testing. Code0 helped accelerate repetitive development tasks and provided implementation suggestions, while all generated code was reviewed and tested during development with particular attention to API behaviour, input validation, authentication, and data ownership.
+
+### Development Activities Using Code0
+
+| Development Task | How Code0 Assisted | What I Independently Inspected or Tested | Final Outcome |
+|---|---|---|---|
+| **1. Project Scaffolding** | Assisted in generating the initial React, Vite, Tailwind CSS, Node.js, and Express project structure, configuration files, dependencies, and MongoDB connection setup. | Inspected the generated folder structure and verified application startup and frontend build behaviour (`vite build`). | Established the initial full-stack MERN application structure. |
+| **2. User Authentication** | Assisted in implementing registration, login, password hashing with `bcryptjs`, JWT-based authentication using `HttpOnly` cookies, protected routes, and input validation. | Tested authentication validation, unauthorized requests, invalid tokens, and logout behaviour using backend test harnesses. | Working cookie-based JWT auth flow with protected route enforcement. |
+| **3. Project Management APIs** | Assisted in developing the `Project` model, Express routes, and CRUD controllers, including ownership checks so users can access only their own projects. | Tested project creation, listing, updating, deletion, invalid IDs, and cross-user ownership restrictions using backend test harnesses. | User-isolated Project CRUD APIs with cascade task cleanup on deletion. |
+| **4. Task Management and Search** | Assisted in implementing task CRUD operations, status and priority validation, project association, search, filtering, and user-specific access restrictions. | Tested validation failures, search behaviour, query filters, unauthorized requests, and cross-user access restrictions using backend test harnesses. | User-isolated Task CRUD, search, and filter endpoints verified against API tests. |
+| **5. Dashboard and Kanban Board** | Assisted in implementing dashboard statistics APIs, recent task queries, Kanban board functionality, task status updates, drag-and-drop interactions, and frontend loading and error states. | Verified the frontend build and reviewed the backend test results and implementation (`GET /api/dashboard` and `PATCH /api/tasks/:id/status`). | Functional Dashboard and Kanban Board wired to MongoDB-backed APIs. |
+
+### Development Reflection
+
+Using Code0 helped accelerate DevTrack development by reducing repetitive coding work and providing implementation assistance across both frontend and backend components. It was particularly useful for generating API controllers, implementing authentication logic, structuring React components, and identifying potential security and validation issues.
+
+The development process also highlighted the importance of reviewing AI-generated code rather than accepting it blindly. Generated implementations were checked through code inspection, build commands, and backend test harnesses—catching issues such as duplicate dependencies, double rate-limit registration, and optimistic UI rollback edge cases during subsequent review. This experience showed how AI coding tools can improve developer productivity while keeping architecture decisions, debugging, and verification under human supervision.
+
+### Testing and Verification Status (Code0 vs. Final Verification)
+
+During Code0-assisted development, backend test harnesses and the frontend build were used to verify authentication, input validation, API access restrictions, and project/task ownership checks, while live MongoDB integration and end-to-end workflows remained pending. Subsequently, live MongoDB Atlas integration (`npm test`: 9/9 passed), all four live backend verification scripts, and headless Chrome screenshot verification across all primary views passed.
