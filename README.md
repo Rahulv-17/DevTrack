@@ -125,6 +125,7 @@ DevTrack/
     ├── package.json
     ├── postcss.config.js
     ├── tailwind.config.js
+    ├── vercel.json                       # SPA client-side routing rewrite for Vercel
     ├── vite.config.js
     └── src/
         ├── App.jsx
@@ -223,6 +224,32 @@ Other root commands:
 npm test    # Run backend unit + real-MongoDB integration tests
 npm run build  # Build frontend for production
 ```
+
+### Production Deployment (Render + Vercel + Namecheap Domain)
+
+1. **Deploy Backend on Render (Web Service)**:
+   - **Root Directory**: `backend`
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+   - **Environment Variables**:
+     - `NODE_ENV=production`
+     - `MONGODB_URI=<your-atlas-uri>` (ensure Render's outbound IPs or `0.0.0.0/0` are allowed in Atlas Network Access)
+     - `JWT_SECRET=<random-secret-at-least-32-chars>`
+     - `CORS_ORIGIN=https://yourdomain.com,https://www.yourdomain.com,https://your-app.vercel.app`
+     - `COOKIE_SAME_SITE=none` *(default in production; works across `vercel.app` and `onrender.com` as well as custom domains over HTTPS)*
+   - Attach your API subdomain (e.g., `api.yourdomain.com`) in Render **Settings → Custom Domains**.
+
+2. **Deploy Frontend on Vercel**:
+   - **Root Directory**: `frontend`
+   - **Framework Preset**: `Vite` (`Build Command`: `npm run build`, `Output Directory`: `dist`)
+   - **SPA Routing**: Handled automatically by `frontend/vercel.json`.
+   - **Environment Variable**:
+     - `VITE_API_URL=https://api.yourdomain.com/api` *(or your `https://<service>.onrender.com/api` URL)*
+   - Attach your root/www domain (e.g., `yourdomain.com`, `www.yourdomain.com`) in Vercel **Project Settings → Domains**.
+
+3. **Configure Namecheap DNS**:
+   - In Namecheap **Domain List → Manage → Advanced DNS**, add the exact `A` / `CNAME` records shown in your **Vercel** domain verification panel for `@` / `www`, and the exact `CNAME` record shown in your **Render** custom domain panel for `api`.
+   - Wait for SSL certificates on both Vercel and Render to become active before testing login/registration over HTTPS.
 
 ---
 

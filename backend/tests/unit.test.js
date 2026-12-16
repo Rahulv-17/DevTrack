@@ -150,6 +150,22 @@ describe('DevTrack Backend Unit Tests', () => {
       assert.equal(cookies[1].name, TOKEN_COOKIE);
       assert.equal(cookies[1].value, '');
       assert.equal(cookies[1].options.httpOnly, true);
+
+      const prevEnv = process.env.NODE_ENV;
+      try {
+        process.env.NODE_ENV = 'production';
+        const prodCookies = [];
+        const prodRes = {
+          cookie(name, value, options) {
+            prodCookies.push({ name, value, options });
+          },
+        };
+        sendTokenCookie(prodRes, 'user123');
+        assert.equal(prodCookies[0].options.secure, true);
+        assert.equal(prodCookies[0].options.sameSite, 'none');
+      } finally {
+        process.env.NODE_ENV = prevEnv;
+      }
     });
   });
 });
